@@ -1,8 +1,8 @@
 // ======== Data fallbacks (edit these) =========
 
-let VIDEOS = [];                 // current archive list (what you filter/sort)
-let ALL_BY_ID = new Map();       // cross-archive lookup by id
-let OTHER_VIDEOS = [];
+const VIDEOS_FALLBACK = []; // No bundled archive data if the CSV cannot be loaded.
+let VIDEOS = [];                 // archive list (what you filter/sort)
+let ALL_BY_ID = new Map();       // archive lookup by id
 let SPONSORS = [];
 
 
@@ -14,7 +14,6 @@ const SPONSORS_FALLBACK = [
 const SUPPORT_LINKS = {
   patreon: "https://patreon.com/SeeThePattern",
   kofi: "https://ko-fi.com/seethepattern",
-  paypal: "https://paypal.me/seethepattern",
   merch: "https://see-the-pattern.myspreadshop.co.uk/"
 };
 const CONTACT = {
@@ -23,7 +22,6 @@ const CONTACT = {
 // ===================================
 
 
-const controls = document.getElementById('controls');
 
 
 async function loadJSON(url){
@@ -38,17 +36,6 @@ async function loadText(url){
   const res = await fetch(url, { cache: 'no-store' });
   if(!res.ok) throw new Error(`HTTP ${res.status} for ${url}`);
   return res.text();
-}
-
-function isReflectionId(id){
-  const p = window.ARCHIVE?.reflectionPrefix || 'REF-';
-  return typeof id === 'string' && id.startsWith(p);
-}
-
-function pageForId(id){
-  // REF-* always goes to reflections; otherwise StP
-  // (this matches your rule exactly)
-  return isReflectionId(id) ? 'reflections.html' : 'stp.html';
 }
 
 function parseCSV(text){
@@ -239,9 +226,9 @@ function mapVideoRow(row){
 
 
 async function loadData(){
-  // ---- Load SELF archive into VIDEOS ----
+  // ---- Load video archive ----
   try {
-    const csvPath = window.ARCHIVE?.csv || 'data/videos.csv';
+    const csvPath = window.ARCHIVE?.csv || 'data/videos_stp.csv';
     const csv = await loadText(csvPath);
     VIDEOS = parseCSV(csv).map(mapVideoRow);
     console.log('Loaded', csvPath, ':', VIDEOS.length, 'entries');
@@ -251,22 +238,9 @@ async function loadData(){
     VIDEOS = VIDEOS_FALLBACK;
   }
 
-  // ---- Load OTHER archive (for cross-archive related lookups) ----
-  OTHER_VIDEOS = [];
-  try {
-    const otherCsv = window.ARCHIVE?.otherCsv;
-    if(otherCsv){
-      const otherTxt = await loadText(otherCsv);
-      OTHER_VIDEOS = parseCSV(otherTxt).map(mapVideoRow);
-      console.log('Loaded', otherCsv, ':', OTHER_VIDEOS.length, 'entries');
-    }
-  } catch (e){
-    console.warn('Could not load other archive CSV for related lookups:', e);
-  }
-
-  // ---- Build cross-archive lookup ----
+  // ---- Build archive lookup ----
   ALL_BY_ID = new Map();
-  for(const v of [...VIDEOS, ...OTHER_VIDEOS]){
+  for(const v of VIDEOS){
     if(v && v.id) ALL_BY_ID.set(String(v.id), v);
   }
 
@@ -370,10 +344,56 @@ function applyFilters(){
   return out;
 }
 
+const ARCHIVE_TITLE =
+  'See the Pattern Video Archive | Cosmology & Physics';
+
+const ARCHIVE_DESCRIPTION =
+  'Explore cosmology, plasma physics and electrodynamics through the See the Pattern video archive, Cosmology Framework and independent scientific consultancy.';
+
+const ARCHIVE_CANONICAL =
+  'https://www.seethepattern.org/stp.html';
+
+
+function compactDescription(text, max = 180) {
+  const clean = (text || '').replace(/\s+/g, ' ').trim();
+
+  if (clean.length <= max) return clean;
+
+  return clean
+    .slice(0, max)
+    .replace(/\s+\S*$/, '') + '…';
+}
+
+
+function setPageMeta(title, description, canonical) {
+  document.title = title;
+
+  const meta = document.querySelector('meta[name="description"]');
+  if (meta) {
+    meta.setAttribute('content', description);
+  }
+
+  let link = document.querySelector('link[rel="canonical"]');
+
+  if (!link) {
+    link = document.createElement('link');
+    link.rel = 'canonical';
+    document.head.appendChild(link);
+  }
+
+  link.href = canonical;
+}
+
 
 	function renderArchive(){
       qEl.value = state.q;
       sortEl.value = state.sort;
+      
+        setPageMeta(
+          ARCHIVE_TITLE,
+          ARCHIVE_DESCRIPTION,
+          ARCHIVE_CANONICAL
+        );
       
     $$('[data-source-filter]').forEach(link => {
       link.classList.toggle(
@@ -387,6 +407,8 @@ function applyFilters(){
       );
     });      
       
+
+
 
       gridEl.setAttribute('aria-busy', 'false');
       chipsEl.removeAttribute('aria-hidden');
@@ -427,7 +449,7 @@ function applyFilters(){
 		  </a>
 		  <div class="body">
 			<div class="titleLine"><a href="${selfDetail}">${v.title}</a></div>
-			<div class="meta card-desc">${v.notes || ''}</div>
+			<div class="meta card-desc" data-nosnippet>${v.notes || ''}</div>
 			<div class="topics">${(v.topics||[]).map(t=>`<span class="topic">${t}</span>`).join('')}</div>
 			<div class="actions">
 			  <a class="btn" href="${selfDetail}">Sources</a>
@@ -456,7 +478,7 @@ function applyFilters(){
           params.set('source', state.source);
         }
 	  if(state.topics.size) params.set('topics', [...state.topics].join(','));
-	  history.replaceState(null, '', params.toString() ? `?${params}` : location.pathname + location.hash);
+	  history.replaceState(null, '', location.pathname + (params.toString() ? `?${params}` : '') + (location.hash === '#archive' ? '#archive' : ''));
 
 	  renderSponsors('#sponsorbar-archive');
 	}
@@ -522,19 +544,18 @@ function getRelatedVideos(v, max=4){
 function renderRelated(v){
   const host = $('#related');
   host.innerHTML = '';
-  if(!v.related?.length) return;
+  const related = (v.related || []).map(getVideoById).filter(Boolean);
+  if(!related.length) return;
   const section = document.createElement('section');
   const h = document.createElement('h3'); h.textContent = 'Related videos';
   section.appendChild(h);
 
   const grid = document.createElement('div');
   grid.className = 'related-grid';
-  for(const id of v.related){
-    const r = getVideoById(id);
-    if(!r) continue;
+  for(const r of related){
     const card = document.createElement('a');
     card.className = 'related-card';
-    card.href = `${pageForId(r.id)}?v=${encodeURIComponent(r.id)}`;
+    card.href = `${window.ARCHIVE.self}?v=${encodeURIComponent(r.id)}`;
     card.dataset.track = 'related_video_clicked';
     card.dataset.fromVideoId = v.id;
     card.dataset.toVideoId = r.id;
@@ -646,6 +667,11 @@ function showDetail(id){
     return;
   }
 
+    setPageMeta(
+      `${v.title} | See the Pattern`,
+      compactDescription(v.notes),
+      `${ARCHIVE_CANONICAL}?v=${encodeURIComponent(v.id)}`
+    );
   trackEvent('references_opened', {
     videoId: v.id,
     platform: v.source
@@ -678,37 +704,68 @@ function showDetail(id){
   renderRelated(v);
   renderSponsors('#sponsorbar-detail');
 
-  // toggle views
-  archiveEl.style.display = 'none';
-  //$('#controls').style.display = 'none';
-  controls.classList.add('is-hidden');
-
-  detailEl.style.display = 'block';
+  showSection('#detail');
 }
 
 // ======= Navigation & routing =======
-function showSection(id){
-  archiveEl.style.display = 'none';
-  $('#controls').style.display = 'none';
-  
-  detailEl.style.display = 'none';
-  
-  
-  $('#support').style.display = 'none';
-  $('#contact').style.display = 'none';
-  $(id).style.display = 'block';
-  if(id === '#archive'){ $('#controls').style.display = 'flex'; }
+const SITE_SECTIONS = ['archive', 'detail', 'consultancy', 'support', 'contact'];
+const STATIC_SECTIONS = ['consultancy', 'support', 'contact'];
+let activeSection = 'archive';
+let dataReady = false;
+
+function showSection(id, locationLabel = 'direct-or-history'){
+  const previousSection = activeSection;
+  activeSection = id.slice(1);
+  SITE_SECTIONS.forEach(section => {
+    $('#' + section).style.display = section === activeSection ? 'block' : 'none';
+  });
+
+  window.StPSite.setActive(activeSection);
+  if (activeSection === 'support') initPaypalDonation();
+  if (activeSection !== previousSection && STATIC_SECTIONS.includes(activeSection)) {
+    trackEvent(activeSection + '_opened', { location: locationLabel });
+  }
+}
+
+// Load the third-party SDK only when Support StP is opened, once per page.
+let paypalDonationStarted = false;
+function initPaypalDonation(){
+  if (paypalDonationStarted || !document.getElementById('donate-button')) return;
+  paypalDonationStarted = true;
+  const render = () => {
+    try {
+      const result = window.PayPal.Donation.Button({
+        env: 'production',
+        hosted_button_id: 'L7QR7JUQBS6C6',
+        image: {
+          src: 'https://www.paypalobjects.com/en_GB/i/btn/btn_donate_LG.gif',
+          alt: 'Donate with PayPal button',
+          title: 'PayPal - The safer, easier way to pay online!'
+        }
+      }).render('#donate-button');
+      Promise.resolve(result).catch(error => console.warn('PayPal button unavailable:', error));
+    } catch (error) {
+      // The direct hosted donation link remains usable if the SDK fails.
+      console.warn('PayPal button unavailable:', error);
+    }
+  };
+  if (window.PayPal && window.PayPal.Donation) { render(); return; }
+  const script = document.createElement('script');
+  script.src = 'https://www.paypalobjects.com/donate/sdk/donate-sdk.js';
+  script.charset = 'UTF-8';
+  script.async = true;
+  script.onload = render;
+  script.onerror = () => console.warn('PayPal SDK unavailable; use the direct donation link.');
+  document.head.appendChild(script);
 }
 
 function wireStaticLinks(){
   const patreon = $('#lPatreon');
   const kofi = $('#lKofi');
-  const paypal = $('#lPaypal');
   const merch = $('#lMerch');
 
   patreon.href = SUPPORT_LINKS.patreon;
   kofi.href = SUPPORT_LINKS.kofi;
-  paypal.href = SUPPORT_LINKS.paypal;
   merch.href = SUPPORT_LINKS.merch;
 
   patreon.dataset.track = 'support_method_clicked';
@@ -716,9 +773,6 @@ function wireStaticLinks(){
 
   kofi.dataset.track = 'support_method_clicked';
   kofi.dataset.method = 'kofi';
-
-  paypal.dataset.track = 'support_method_clicked';
-  paypal.dataset.method = 'paypal';
 
   merch.dataset.track = 'support_method_clicked';
   merch.dataset.method = 'merch';
@@ -743,26 +797,30 @@ function goArchive(){
     source: 'all'
   };
 
-  controls.classList.remove('is-hidden');
-
   renderArchive();
   showSection('#archive');
 }
 
-function route(){
+function route(locationLabel = 'direct-or-history'){
   const p = new URLSearchParams(location.search);
   const hash = (location.hash || '').replace('#','');
 
-  // Hash routes take precedence over ?v=…
-  if(hash === 'support'){
-    // ensure we drop ?v=… from the URL
-    history.replaceState(null, '', location.pathname + '#support');
-    renderSponsors('#sponsorbar-support'); wireStaticLinks(); showSection('#support');
+  // Keep older links to the Stage 2/3 framework section working.
+  if(hash === 'framework'){
+    location.replace('framework.html');
     return;
   }
-  if(hash === 'contact'){
-    history.replaceState(null, '', location.pathname + '#contact');
-    renderSponsors('#sponsorbar-contact'); wireStaticLinks(); showSection('#contact');
+
+  // Site sections take precedence over archive query parameters.
+  if(STATIC_SECTIONS.includes(hash)){
+    history.replaceState(null, '', location.pathname + '#' + hash);
+    if(hash === 'support' || hash === 'contact'){
+      renderSponsors('#sponsorbar-' + hash);
+      wireStaticLinks();
+    }
+    // Do not leave a video's title and canonical URL on a site section.
+    setPageMeta(ARCHIVE_TITLE, ARCHIVE_DESCRIPTION, ARCHIVE_CANONICAL);
+    showSection('#' + hash, locationLabel);
     return;
   }
 
@@ -788,12 +846,13 @@ function route(){
     showSection('#archive');
 }
 
-window.addEventListener('hashchange', route);
+// Browser Back/Forward also restores archive filters and selected sections.
+window.addEventListener('popstate', () => { if(dataReady) route(); });
 
 // ======= ID Validator & self-tests =======
 function validateVideoIDs(list){
   const seen = new Set();
-	const pattern = /^(REF-)?[0-9]{8}(-[A-Za-z0-9]+)*$/;
+	const pattern = /^[0-9]{8}(-[A-Za-z0-9]+)*$/;
 
   for(const v of list){
     if(!v.id){ console.warn('❌ Missing id in', v.title); continue; }
@@ -835,32 +894,6 @@ function startSponsorBreathing() {
   sponsorPulseTimer = setInterval(pulse, 15000);
 }
 
-const navSwitch = document.getElementById('navSwitch');
-
-if (navSwitch) {
-  const isRef = window.ARCHIVE?.self === 'reflections.html';
-
-  navSwitch.textContent = isRef ? '⇄ See The Pattern' : '⇄ Reflections';
-  navSwitch.title = isRef
-    ? 'Go to See The Pattern archive'
-    : 'Go to Reflections archive';
-
-  navSwitch.addEventListener('click', e => {
-    e.preventDefault();
-    window.location.href = window.ARCHIVE.other + '#archive';
-  });
-}
-
-
-function otherArchivePage(){
-  return window.ARCHIVE?.other || (window.ARCHIVE?.self === 'reflections.html' ? 'stp.html' : 'reflections.html');
-}
-
-function switchArchive(){
-  window.location.href = otherArchivePage() + '#archive';
-}
-
-
 // ======= Init =======
 loadData()
   .then(()=>{
@@ -868,18 +901,8 @@ loadData()
     buildChips();
     renderSponsors('#sponsorbar-top');   // existing
     startSponsorBreathing();             // ← add this
-    const hasSpecialRoute =
-      location.hash === '#support' ||
-      location.hash === '#contact' ||
-      new URLSearchParams(location.search).has('v');
-
-    if(hasSpecialRoute){
-      route();
-    } else {
-      state.source = 'all';
-      renderArchive();
-      showSection('#archive');
-    }
+    dataReady = true;
+    route();
   })
   .catch(e=>{
     console.error('Data load failed', e);
@@ -889,18 +912,8 @@ loadData()
     buildChips();
     renderSponsors('#sponsorbar-top');
     startSponsorBreathing();             // ← add here too
-    const hasSpecialRoute =
-      location.hash === '#support' ||
-      location.hash === '#contact' ||
-      new URLSearchParams(location.search).has('v');
-
-    if(hasSpecialRoute){
-      route();
-    } else {
-      state.source = 'all';
-      renderArchive();
-      showSection('#archive');
-    }
+    dataReady = true;
+    route();
   });
 
 
@@ -914,8 +927,10 @@ $$('[data-source-filter]').forEach(link => {
     history.pushState(null, '', location.pathname + '#archive');
 
     state.source = source;
-    controls.classList.remove('is-hidden');
-
+    if(!dataReady){
+      history.replaceState(null, '', location.pathname + (source === 'all' ? '' : '?source=' + source) + '#archive');
+      return;
+    }
     renderArchive();
     showSection('#archive');
   });
@@ -924,35 +939,20 @@ const backArchive = document.getElementById('backArchive');
 if(backArchive){ backArchive.addEventListener('click', (e)=>{ e.preventDefault(); goArchive(); }); }
 
 
-// Support nav
-const navSupport = document.querySelector('a[href="#support"]');
-if (navSupport) {
-    navSupport.addEventListener('click', (e) => {
-      e.preventDefault();
+// The shared header dispatches navigation to the archive's existing router.
+window.StPSite.bindNavigation(section => {
+  if(section === activeSection && dataReady) return;
 
-      trackEvent('support_opened', {
-        location: 'top-navigation'
-      });
-
-      history.pushState(null, '', location.pathname + '#support');
-      route();
-    });
-}
-
-// Contact nav
-const navContact = document.querySelector('a[href="#contact"]');
-if (navContact) {
-  navContact.addEventListener('click', (e) => {
-    e.preventDefault();
-
-    trackEvent('contact_opened', {
-      location: 'top-navigation'
-    });
-
-    history.pushState(null, '', location.pathname + '#contact');
-    route();
-  });
-}
+  history.pushState(null, '', location.pathname + '#' + section);
+  if(section === 'archive' && dataReady){
+    renderArchive();
+    showSection('#archive');
+  } else if(STATIC_SECTIONS.includes(section) || dataReady){
+    route('top-navigation');
+  } else {
+    showSection('#archive');
+  }
+});
 
 // Tiny export helper (exports current in-memory VIDEOS)
 // Guard against pages where #export does not exist
@@ -960,6 +960,7 @@ const exportBtn = $('#export');
 if (exportBtn) {
   exportBtn.addEventListener('click', e =>{
     e.preventDefault();
+    if (!dataReady) return;
     const blob = new Blob([JSON.stringify(VIDEOS, null, 2)], {type:'application/json'});
     const url = URL.createObjectURL(blob);
     const a = Object.assign(document.createElement('a'), {href:url, download:'videos.json'});
@@ -971,21 +972,16 @@ if (exportBtn) {
 }
 
 function trackEvent(eventName, properties = {}) {
+  // Keep local development, GitHub previews and other origins out of live statistics.
+  if (!['https://seethepattern.org', 'https://www.seethepattern.org'].includes(location.origin)) return;
   const body = JSON.stringify({
     event: eventName,
     properties
   });
 
-  if (navigator.sendBeacon) {
-    const sent = navigator.sendBeacon(
-      '/api/track',
-      new Blob([body], {
-        type: 'application/json'
-      })
-    );
-
-    if (sent) return;
-  }
+  try {
+    if (navigator.sendBeacon && navigator.sendBeacon('/api/track', new Blob([body], {type: 'application/json'}))) return;
+  } catch (_) { /* Fall back to fetch. */ }
 
   fetch('/api/track', {
     method: 'POST',
@@ -1000,10 +996,18 @@ function trackEvent(eventName, properties = {}) {
   }).catch(() => {});
 }
 
+// Observe SDK button clicks before third-party handlers can stop propagation.
+// Cross-origin iframe clicks cannot be observed; do not infer clicks from focus.
+const donateButton = document.getElementById('donate-button');
+if (donateButton) donateButton.addEventListener('click', event => {
+  if (event.target === donateButton) return;
+  trackEvent('support_method_clicked', {method: 'paypal'});
+}, true);
+
 document.addEventListener('click', event => {
   const link = event.target.closest('[data-track]');
 
-  if (!link) return;
+  if (!link || link === donateButton) return;
 
   const {
     track,
