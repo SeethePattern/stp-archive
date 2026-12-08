@@ -1,62 +1,47 @@
 <!doctype html>
 <html lang="en">
 <head>
-  <link rel="icon" type="image/jpg" href="img/logo.jpg">
+  <link rel="icon" type="image/jpeg" href="img/logo.jpg">
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>See the Pattern · Video Archive</title>
-  <meta name="description" content="Browse See the Pattern videos by topic. Lightweight, fast, no embeds — thumbnails, links, references, and sponsor placements." />
+  <title>See the Pattern Video Archive | Cosmology & Physics</title>
+
+    <meta
+      name="description"
+      content="Explore cosmology, plasma physics and electrodynamics through the See the Pattern video archive, Cosmology Framework and independent scientific consultancy."
+    />
   
-  <!-- Shared archive styles -->
-  <link rel="stylesheet" href="archive.css?v=20260711-2">
+  <link rel="canonical" href="https://www.seethepattern.org/stp.html">
+  <!-- Shared website and archive styles -->
+  <link rel="stylesheet" href="site.css?v=20261208-4">
+  <link rel="stylesheet" href="archive.css?v=20261208-5e">
 
   <!-- Archive configuration (MUST come before archive.js) -->
   <script>
 	window.ARCHIVE = {
 	  name: "See the Pattern",
 	  csv: "data/videos_stp.csv",
-	  otherCsv: "data/videos_reflections.csv",
-	  self: "stp.html",
-	  other: "reflections.html",
-	  reflectionPrefix: "REF-"
+	  self: "stp.html"
 	};
 
   </script>
 
-	<style>
-	  :root{
-		--hdr-image: url("img/logo.jpg");
-		--hdr-opacity: 0.12;
-	  }
-	</style>
-
-  <!-- Shared archive engine -->
-    <script src="archive.js?v=20260711-2" defer></script>
+  <!-- Archive engine -->
+    <script src="archive.js?v=20261208-8" defer></script>
+  <script src="enquiry.js?v=20261208-6c" defer></script>
 </head>
 
   
   <body>
-  <div class="wrap">
-    <header>
-      <div class="title">See the Pattern <span>· archive</span></div>
-      <div class="controls" id="controls">
-        <input id="q" type="search" placeholder="Search titles & notes… (e.g. plasma, CMB, SN1a)" />
-        <select id="sort">
-          <option value="newest">Newest first</option>
-          <option value="oldest">Oldest first</option>
-          <option value="az">A → Z</option>
-          <option value="za">Z → A</option>
-        </select>
-		<button id="compactBtn" class="btn" type="button" title="Toggle compact card layout">
-			Compact cards
-		</button>
-      </div>
-    </header>
-
-	<nav class="navbar">
-        <div class="nav-left">
-
-          <div class="source-switch" aria-label="Filter videos by platform">
+  <header id="siteHeader" class="site-header">
+    <noscript><div class="site-header-inner">See the Pattern</div></noscript>
+  </header>
+  <!-- Render the shared header before the archive engine starts. -->
+  <script src="site.js?v=20261208-5e"></script>
+  <div class="wrap archive-wrap">
+    <div id="archive">
+      <div class="archive-toolbar">
+        <div class="source-switch" aria-label="Filter videos by platform">
             <a
               class="active"
               href="#archive"
@@ -73,16 +58,20 @@
               data-source-filter="patreon"
             >Patreon</a>
           </div>
+        <div class="controls" id="controls">        
+        <input id="q" type="search" placeholder="Search titles & notes… (e.g. plasma, CMB, SN1a)" />
+        <select id="sort">
+          <option value="newest">Newest first</option>
+          <option value="oldest">Oldest first</option>
+          <option value="az">A → Z</option>
+          <option value="za">Z → A</option>
+        </select>
+		<button id="compactBtn" class="btn" type="button" title="Toggle compact card layout">
+			Compact cards
+		</button>
+      </div>
+      </div>
 
-          <div class="site-links">
-            <a href="#support">Support StP</a>
-            <a href="#contact">Contact</a>
-          </div>
-
-        </div>
-	</nav>
-
-    <div id="archive">
         <button
           id="topicsToggle"
           class="topics-toggle"
@@ -181,40 +170,175 @@
       <div id="sponsorbar-detail" class="sponsorbar"></div>
     </div>
 
-    <section id="support" style="display:none">
-      <h2 style="margin:6px 0 10px">Support See the Pattern</h2>
-      <p class="meta">If you find the work valuable, here are simple ways to support it. Thank you for helping keep the research and edits going.</p>
-      <div class="actions">
-        <a class="btn" id="lPatreon" target="_blank" rel="noopener">Patreon</a>
-        <a class="btn" id="lKofi" target="_blank" rel="noopener">Ko‑fi</a>
-        <a class="btn" id="lPaypal" target="_blank" rel="noopener">PayPal</a>
-        <a class="btn" id="lMerch" target="_blank" rel="noopener">Merch</a>
+    <section id="consultancy" style="display:none">
+      <h2 class="consult-heading">Consultancy</h2>
+      <p class="consult-intro">Independent scientific discussion, critical assessment and structured exploration of scientific ideas and cosmological models.</p>
+      <div class="consult-services">
+        <article class="consult-card" aria-labelledby="consult-service-1">
+          <h3 id="consult-service-1">Scientific discussion and consultation</h3>
+          <p>A dedicated one-to-one session to discuss a scientific idea, explore a proposed mechanism, identify potential problems or consider possible avenues for further investigation.</p>
+          <div class="consult-card-bottom">
+            <div class="consult-pricing"><span class="consult-price">30 minutes <strong>£40</strong></span><span class="consult-price">60 minutes <strong>£70</strong></span></div>
+            <button type="button" class="btn" data-enquiry-service="consultation" aria-label="Enquire about scientific discussion and consultation">Enquire</button>
+          </div>
+        </article>
+        <article class="consult-card" aria-labelledby="consult-service-2">
+          <h3 id="consult-service-2">Independent manuscript assessment</h3>
+          <p>Critical examination of a paper or proposed theory, focusing on scientific reasoning, consistency, supporting evidence, clarity and potential weaknesses. Feedback may be written or delivered through a consultation.</p>
+          <div class="consult-card-bottom">
+            <div class="consult-pricing"><span>Quoted according to scope and preparation time</span></div>
+            <button type="button" class="btn" data-enquiry-service="manuscript" aria-label="Enquire about independent manuscript assessment">Enquire</button>
+          </div>
+        </article>
+        <article class="consult-card" aria-labelledby="consult-service-3">
+          <h3 id="consult-service-3">Cosmological model assessment</h3>
+          <p>A structured examination of a proposed cosmology using the See the Pattern framework, identifying which observational constraints are addressed, the mechanisms employed and areas requiring further development.</p>
+          <div class="consult-card-bottom">
+            <div class="consult-pricing"><span>Individually scoped and quoted</span></div>
+            <button type="button" class="btn" data-enquiry-service="model" aria-label="Enquire about cosmological model assessment">Enquire</button>
+          </div>
+        </article>
       </div>
-      <div class="divider"></div>
-      <p class="meta">Prefer to share instead? A direct link to a favourite episode helps more than you think.</p>
+      <div class="consult-information">
+        <h3>Making an enquiry</h3>
+        <p>Please provide a brief description of the topic, the nature of the assistance you are seeking and any relevant background information. The scope, availability and cost of any work will be agreed in advance.</p>
+        <h3>Scope and independence</h3>
+        <ul>
+          <li>Consultation fees cover the session itself, not extensive reading or preparation beforehand. Additional preparation may be quoted separately.</li>
+          <li>Manuscript assessments are independent critical evaluations, not formal academic peer reviews.</li>
+          <li>Payment does not imply endorsement of a theory, inclusion in the Cosmology Framework or coverage in a video.</li>
+          <li>All work is subject to availability and whether the topic falls within my areas of expertise.</li>
+        </ul>
+        <h3>Consultancy and Patreon</h3>
+        <p>Patreon membership supports the production of See the Pattern content and the continued development of its research projects. Individual consultations and assessments are separate services.</p>
+      </div>
+    </section>
+
+    <section id="support" style="display:none">
+      <h2 class="support-heading">Support See the Pattern</h2>
+      <p class="support-intro">Your support helps keep See the Pattern independent and enables the continued production of videos, exploration of scientific ideas and development of the Cosmology Framework.</p>
+      <div class="support-options">
+        <article class="support-card support-primary" aria-labelledby="support-patreon-heading">
+          <h3 id="support-patreon-heading">Patreon membership</h3>
+          <p>Regular support provides a more sustainable foundation for See the Pattern, helping me dedicate time to research, video production and the continued development of the Cosmology Framework.</p>
+          <div class="support-actions">
+            <a class="btn support-primary-link" id="lPatreon" target="_blank" rel="noopener">Explore Patreon membership</a>
+          </div>
+        </article>
+        <article class="support-card" aria-labelledby="support-contributions-heading">
+          <h3 id="support-contributions-heading">One-off contributions</h3>
+          <p>If you prefer to make an occasional contribution rather than commit to a regular membership, you can support See the Pattern through Ko-fi or PayPal.</p>
+          <div class="support-actions">
+            <a class="btn" id="lKofi" target="_blank" rel="noopener">Support via Ko-fi</a>
+            <div id="donate-button-container">
+              <div id="donate-button" data-track="support_method_clicked" data-method="paypal"></div>
+              <a class="paypal-fallback" href="https://www.paypal.com/donate/?hosted_button_id=L7QR7JUQBS6C6" target="_blank" rel="noopener" data-track="support_method_clicked" data-method="paypal">Open PayPal directly</a>
+            </div>
+          </div>
+        </article>
+        <article class="support-card" aria-labelledby="support-merch-heading">
+          <h3 id="support-merch-heading">See the Pattern merchandise</h3>
+          <p>Support the project and explore the new See the Pattern designs in the merchandise shop.</p>
+          <div class="support-actions">
+            <a class="btn" id="lMerch" target="_blank" rel="noopener">Visit the merchandise shop</a>
+          </div>
+        </article>
+      </div>
+      <div class="support-information">
+        <h3>Supporting the project and consultancy</h3>
+        <p>Patreon membership and other contributions support the wider See the Pattern project. For dedicated scientific discussions, manuscript reviews or individual research assessments, please see the <a href="#consultancy" data-section="consultancy">Consultancy</a> section.</p>
+        <h3>Other ways to help</h3>
+        <p>Financial support is not the only way to help. Sharing a video with someone who might find it interesting or recommending the Cosmology Framework helps others discover the work.</p>
+        <p>Thank you for supporting See the Pattern.</p>
+      </div>
       <div id="sponsorbar-support" class="sponsorbar"></div>
     </section>
 
     <section id="contact" style="display:none">
-      <h2 style="margin:6px 0 10px">Contact & Commercial Inquiries</h2>
-      <p class="meta">For sponsorships, speaking, or collaboration proposals, please email:</p>
-      <p><a class="btn" id="bizEmail"></a></p>
-      <ul class="meta" style="margin-top:10px">
-        <li>Audience: science‑curious, long‑form video viewers (cosmology, plasma physics, alternative models).</li>
-        <li>Formats: 30–60s integrations; sponsor logo on website (time‑boxed); dedicated landing links.</li>
-        <li>We value relevance and integrity. Products/services must genuinely serve the audience.</li>
-      </ul>
-      <div class="divider"></div>
-      <p class="meta">Press/media: please include deadlines and time zones. A short brief helps accelerate a response.</p>
+      <h2 class="contact-heading">Contact</h2>
+      <p class="contact-intro">Whether you have feedback, a question about See the Pattern, a suggestion for a future video or a proposal for working together, you can get in touch using the options below.</p>
+      <div class="contact-options">
+        <article class="contact-card" aria-labelledby="contact-general-heading">
+          <h3 id="contact-general-heading">General correspondence</h3>
+          <p>General questions about See the Pattern, the website or its content.</p>
+          <div class="contact-actions"><button type="button" class="btn" data-enquiry-service="general" aria-label="Prepare general correspondence">Get in touch</button></div>
+        </article>
+        <article class="contact-card" aria-labelledby="contact-feedback-heading">
+          <h3 id="contact-feedback-heading">Scientific feedback and video suggestions</h3>
+          <p>Share feedback, point out a possible error, suggest a topic or bring a relevant paper or observation to my attention. Links to original sources are particularly helpful.</p>
+          <div class="contact-actions"><button type="button" class="btn" data-enquiry-service="feedback" aria-label="Prepare scientific feedback or video suggestion">Get in touch</button></div>
+        </article>
+        <article class="contact-card" aria-labelledby="contact-commercial-heading">
+          <h3 id="contact-commercial-heading">Sponsorship and commercial enquiries</h3>
+          <p>Proposals for sponsorship, video integrations or other commercial opportunities. Relevance and scientific integrity are important; products and services should genuinely serve the audience.</p>
+          <div class="contact-actions"><button type="button" class="btn" data-enquiry-service="commercial" aria-label="Prepare sponsorship or commercial enquiry">Get in touch</button></div>
+        </article>
+        <article class="contact-card" aria-labelledby="contact-media-heading">
+          <h3 id="contact-media-heading">Media and collaboration enquiries</h3>
+          <p>Interviews, speaking invitations, media requests and collaborative projects. Please include relevant deadlines and time zones where applicable.</p>
+          <div class="contact-actions"><button type="button" class="btn" data-enquiry-service="media" aria-label="Prepare media or collaboration enquiry">Get in touch</button></div>
+        </article>
+      </div>
+      <div class="contact-information">
+        <h3>Individual scientific assistance</h3>
+        <p>If you are looking for a dedicated discussion of your scientific ideas, an assessment of a manuscript or a structured review of a cosmological model, please see the <a href="#consultancy" data-section="consultancy">Consultancy</a> section.</p>
+        <h3>A note on correspondence</h3>
+        <p>See the Pattern is an independent project. I appreciate feedback and suggestions, but cannot guarantee an individual response to every message or undertake detailed reviews through general correspondence.</p>
+        <p>You can also email me directly at <a id="bizEmail" href="mailto:contact@seethepattern.org">contact@seethepattern.org</a>. The options above help you prepare a message for your preferred email service; nothing is sent automatically.</p>
+      </div>
       <div id="sponsorbar-contact" class="sponsorbar"></div>
     </section>
 
     <footer>
-      Plain HTML. No embeds. Thumbnails + deep links to YouTube. ·
-      <a href="#" id="shareArchive">Download full video list (JSON)</a>
+      See the Pattern · Independent exploration of science and cosmology ·
+      <a href="#" id="export">Download full video list (JSON)</a>
       · <a href="privacy.html">Privacy</a>
     </footer>
   </div>
+
+  <dialog id="enquiryDialog" aria-labelledby="enquiryTitle">
+    <div class="enquiry-heading">
+      <h2 id="enquiryTitle">Consultancy enquiry</h2>
+      <button type="button" class="btn" id="enquiryClose" aria-label="Close enquiry">Close</button>
+    </div>
+    <p class="enquiry-help">Prepare your enquiry below, then send it using your preferred email service.</p>
+    <label for="enquiryService" id="enquiryServiceLabel">Service</label>
+    <select id="enquiryService">
+      <option value="consultation">Scientific discussion and consultation</option>
+      <option value="manuscript">Independent manuscript assessment</option>
+      <option value="model">Cosmological model assessment</option>
+    </select>
+    <fieldset id="enquiryDuration">
+      <legend>Preferred session length</legend>
+      <div class="enquiry-options">
+        <label><input type="radio" name="enquiry-duration" value="30 minutes" checked> 30 min · £40</label>
+        <label><input type="radio" name="enquiry-duration" value="60 minutes"> 60 min · £70</label>
+      </div>
+    </fieldset>
+    <label for="enquiryMessage">Brief description of your enquiry</label>
+    <textarea id="enquiryMessage" rows="5" placeholder="Describe your topic and what you would like to discuss."></textarea>
+    <div class="enquiry-divider"></div>
+    <label for="enquiryAddress">Send to</label>
+    <div class="enquiry-copy-row">
+      <input id="enquiryAddress" type="text" value="contact@seethepattern.org" readonly>
+      <button type="button" class="btn" data-enquiry-copy="address" aria-label="Copy email address">Copy</button>
+    </div>
+    <label for="enquirySubject">Suggested subject</label>
+    <div class="enquiry-copy-row">
+      <input id="enquirySubject" type="text" readonly>
+      <button type="button" class="btn" data-enquiry-copy="subject" aria-label="Copy subject">Copy</button>
+    </div>
+    <div class="enquiry-actions">
+      <button type="button" class="btn enquiry-primary" data-enquiry-copy="body">Copy enquiry text</button>
+      <a class="btn" id="enquiryMail">Open email client</a>
+    </div>
+    <div id="enquiryManual" hidden>
+      <label for="enquiryManualText">Enquiry text for manual copying</label>
+      <textarea id="enquiryManualText" rows="5" readonly></textarea>
+    </div>
+    <p id="enquiryStatus" role="status" aria-live="polite"></p>
+    <p class="enquiry-help">If you use webmail, copy the address, subject and enquiry text into a new email. Attach any relevant documents when sending. Nothing is submitted automatically.</p>
+  </dialog>
 
 </body>
 </html>
